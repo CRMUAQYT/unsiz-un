@@ -13,6 +13,6 @@ const firebaseConfig = {
 };
 //
 // Бос (null) қалса, сайт ДЕМО режимде жұмыс істейді.
-const firebaseConfig = null;
+
 
 window.FIREBASE_CONFIG = firebaseConfig;
