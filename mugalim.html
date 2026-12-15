@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1626">
+<title>Үнсіз Үн — мұғалім</title>
+<meta name="description" content="Мұғалім панелі: сабақ кодын жасау, сабақ кезінде сұрақ қою, оқушылардың түсіну деңгейі, дөңгелек графиктер және машиналық оқыту арқылы көңіл күйін талдау.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163a66'/%3E%3Crect x='8' y='17' width='4' height='7' rx='1.5' fill='%233fd0b8' opacity='.6'/%3E%3Crect x='14' y='12' width='4' height='12' rx='1.5' fill='%233fd0b8' opacity='.8'/%3E%3Crect x='20' y='7' width='4' height='17' rx='1.5' fill='%233fd0b8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="t">
+
+<header class="t-top">
+  <div class="wrap">
+    <a class="brand" href="mugalim.html">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#163a66"/><rect x="8" y="17" width="4" height="7" rx="1.5" fill="#3fd0b8" opacity=".6"/><rect x="14" y="12" width="4" height="12" rx="1.5" fill="#3fd0b8" opacity=".8"/><rect x="20" y="7" width="4" height="17" rx="1.5" fill="#3fd0b8"/></svg>
+      Үнсіз Үн <small>Мұғалім</small>
+    </a>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-v="lesson">Сабақ</button>
+      <button type="button" role="tab" data-v="history">Тарих</button>
+      <button type="button" role="tab" data-v="model">Модель</button>
+    </nav>
+  </div>
+</header>
+
+<div class="notice" id="notice" hidden>
+  <p id="demo" class="demo" hidden>Демо режим: деректер осы браузерде сақталады. Оқушы сайтын осы компьютердің басқа қойындысында ашып көрсетуге болады. Оқушылар өз телефонынан қосылуы үшін Firebase-ті қосыңыз (README.md).</p>
+  <p id="fatal" class="fatal" hidden></p>
+</div>
+
+<!-- ============ Бастау ============ -->
+<section id="v-start" class="start dark" hidden>
+  <div class="wrap">
+    <h1>Жаңа сабақ</h1>
+    <p class="sub">Сабақ атауын жазыңыз. Оқушыларға арналған код бірден жасалады.</p>
+    <form id="startForm" novalidate>
+      <input id="topicIn" class="d-inp" maxlength="80" placeholder="Мысалы: Квадрат теңдеулер" aria-label="Сабақ атауы" autocomplete="off">
+      <button id="startBtn" class="btn white" type="submit">Бастау</button>
+    </form>
+    <p id="startErr" class="err" hidden></p>
+    <div class="glass recent" id="recentBox" hidden>
+      <h2>Соңғы сабақтар</h2>
+      <ul class="list" id="recent"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Жүріп жатқан сабақ ============ -->
+<section id="v-live" hidden>
+  <div class="hero dark">
+    <div class="wrap">
+      <div>
+        <span id="liveState" class="state"><span class="dot-live"></span><span>Жүріп жатыр</span></span>
+        <h1 id="lTopic"></h1>
+        <p class="date" id="lDate"></p>
+        <div class="actions">
+          <button id="bBoard" class="btn white" type="button">Тақтаға шығару</button>
+          <button id="bToggle" class="btn redg" type="button">Аяқтау</button>
+          <button id="bCsv" class="btn glassb" type="button">CSV</button>
+          <button id="bNew" class="btn glassb" type="button">Жаңа сабақ</button>
+        </div>
+      </div>
+      <div class="glass codebox">
+        <div>
+          <span>Сабақ коды</span>
+          <b id="lCode"></b>
+          <div class="url"><span id="lUrl"></span><button id="bLink" type="button">Көшіру</button></div>
+        </div>
+        <div id="qr" class="qr" aria-label="Оқушы сайтының QR-коды"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="wrap">
+      <div class="rings">
+        <div class="card ringcard"><h2>Қатысу</h2><div class="ringrow" id="rJoin"></div></div>
+        <div class="card ringcard"><h2>Түсіну деңгейі</h2><div class="ringrow" id="rLevel"></div></div>
+        <div class="card ringcard"><h2>Көңіл күйі <span class="tag">ML</span></h2><div class="ringrow" id="rMood"></div></div>
+      </div>
+
+      <div class="card insight" id="insight"></div>
+
+      <div class="card" id="disc">
+        <h2>Талқылау сұрағы</h2>
+        <form id="askForm" class="ask" novalidate>
+          <textarea id="askIn" class="inp" rows="2" maxlength="300" placeholder="Мысалы: Дискриминант теріс болса, теңдеудің түбірі неге болмайды?"></textarea>
+          <button id="askBtn" class="btn" type="submit">Оқушыларға жіберу</button>
+        </form>
+        <div id="qActive" hidden>
+          <div class="qhead">
+            <span class="qon"><span class="dot-live"></span>Оқушыларда көрініп тұр</span>
+            <span class="meta" id="qCount"></span>
+          </div>
+          <p class="qbig" id="qText"></p>
+          <div class="prog"><i id="qProg" style="width:0"></i></div>
+          <div class="actions">
+            <button id="qBoard" class="btn ghost" type="button">Тақтаға шығару</button>
+            <button id="qClose" class="btn danger" type="button">Сұрақты жабу</button>
+          </div>
+          <ul class="replies" id="qReplies"></ul>
+          <h3 id="qTermsH" hidden>Жиі айтылған ойлар</h3>
+          <div class="terms" id="qTerms"></div>
+        </div>
+        <div class="past" id="qPast" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Қатысушылар
+          <span class="seg" id="sortSeg">
+            <button type="button" data-s="low" aria-pressed="true">Түсінбегендер</button>
+            <button type="button" data-s="time" aria-pressed="false">Уақыт</button>
+            <button type="button" data-s="name" aria-pressed="false">Аты</button>
+          </span>
+        </h2>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th>Оқушы</th><th>Түсіну</th><th>Хабарлама</th><th>Көңіл күйі <span class="tag">ML</span></th><th>Талқылау</th><th>Уақыт</th></tr></thead>
+            <tbody id="roster"></tbody>
+          </table>
+        </div>
+        <h3>Хабарламалардағы жиі сөздер</h3>
+        <div class="terms" id="chTerms"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Тарих ============ -->
+<section id="v-history" class="page" hidden>
+  <div class="wrap">
+    <div class="card">
+      <h2>Сынып бойынша орташа түсіну</h2>
+      <div id="trend" class="trend"></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>Сабақтар</h2>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th>Күні</th><th>Сабақ</th><th>Код</th><th>Жауап</th><th>Орташа</th></tr></thead>
+            <tbody id="hLessons"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Оқушылар</h2>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th>Оқушы</th><th>Сабақ</th><th>Орташа түсіну</th><th>Динамика</th><th>Жағымсыз</th></tr></thead>
+            <tbody id="hStudents"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Модель ============ -->
+<section id="v-model" class="page" hidden>
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><b id="mN">—</b><span>оқыту мысалы</span></div>
+      <div class="kpi"><b id="mUser">—</b><span>мұғалім түзетуі</span></div>
+      <div class="kpi"><b id="mAcc">—</b><span>дәлдік (5-fold CV)</span></div>
+      <div class="kpi"><b id="mF">—</b><span>белгі (feature)</span></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>Мәтінді тексеру</h2>
+        <textarea id="mTest" class="inp" rows="3" placeholder="Формуланы түсінбедім, тым жылдам болды"></textarea>
+        <div id="mOut"></div>
+      </div>
+      <div class="card">
+        <h2>Қателер матрицасы</h2>
+        <div class="scroll" id="mConf"></div>
+        <p class="meta">Жол: нақты белгі. Баған: модель болжамы.</p>
+        <p class="meta" style="margin-top:10px">Әдіс: логистикалық регрессия (softmax). Белгілер: сөздер, 4 таңбалы n-граммалар, сөздік және сұрақ белгілері. Мұғалім кестеде көңіл күйін түзетсе, модель қайта оқиды.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Тақтаға шығару ============ -->
+<div id="board" class="board dark" hidden>
+  <button id="boardClose" class="btn white close" type="button">Жабу</button>
+  <div class="in" id="boardCode">
+    <h2 id="bTopic"></h2>
+    <p class="hint">Сайтқа кіріп, кодты енгізіңдер</p>
+    <div class="code" id="bCode"></div>
+    <div id="bQr" class="qr"></div>
+    <div class="url" id="bUrl"></div>
+    <div class="cnt"><span class="dot-live"></span><span id="bCount"></span></div>
+  </div>
+  <div class="in" id="boardQ" hidden>
+    <p class="hint">Талқылау сұрағы</p>
+    <div class="bq" id="bQText"></div>
+    <div class="cnt"><span class="dot-live"></span><span id="bQCount"></span></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="ml.js"></script>
+<script src="core.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

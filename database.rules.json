@@ -1,0 +1,42 @@
+{
+  "rules": {
+    "lessons": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.exists() && data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))",
+        ".validate": "$code.matches(/^[0-9]{5}$/) && newData.hasChildren(['topic','owner','createdAt','open']) && newData.child('topic').isString() && newData.child('topic').val().length <= 80 && newData.child('open').isBoolean()",
+        "questions": {
+          "$qid": {
+            ".validate": "newData.hasChildren(['text','t']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 300"
+          }
+        }
+      }
+    },
+    "answers": {
+      "$code": {
+        ".read": "auth != null && root.child('lessons/' + $code + '/owner').val() === auth.uid",
+        "$sid": {
+          ".write": "auth != null && $sid.beginsWith(auth.uid + '_') && newData.exists() && root.child('lessons/' + $code + '/open').val() === true",
+          ".validate": "newData.hasChildren(['name','joinedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 60 && (!newData.child('level').exists() || (newData.child('level').isNumber() && newData.child('level').val() >= 1 && newData.child('level').val() <= 5)) && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 500))"
+        }
+      }
+    },
+    "replies": {
+      "$code": {
+        ".read": "auth != null && root.child('lessons/' + $code + '/owner').val() === auth.uid",
+        "$qid": {
+          "$sid": {
+            ".write": "auth != null && $sid.beginsWith(auth.uid + '_') && newData.exists() && root.child('lessons/' + $code + '/open').val() === true && root.child('lessons/' + $code + '/active').val() === $qid",
+            ".validate": "newData.hasChildren(['name','text','t']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 60 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 500"
+          }
+        }
+      }
+    },
+    "teachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

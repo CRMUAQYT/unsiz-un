@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1626">
+<title>Үнсіз Үн — оқушы</title>
+<meta name="description" content="Сабақ кезіндегі кері байланыс: оқушы сабақ коды мен атын жазып қосылады, мұғалімнің сұрағына жауап береді және сабақты қаншалықты түсінгенін белгілейді.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163a66'/%3E%3Crect x='8' y='17' width='4' height='7' rx='1.5' fill='%233fd0b8' opacity='.6'/%3E%3Crect x='14' y='12' width='4' height='12' rx='1.5' fill='%233fd0b8' opacity='.8'/%3E%3Crect x='20' y='7' width='4' height='17' rx='1.5' fill='%233fd0b8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="s dark">
+
+<header class="s-top">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#163a66"/><rect x="8" y="17" width="4" height="7" rx="1.5" fill="#3fd0b8" opacity=".6"/><rect x="14" y="12" width="4" height="12" rx="1.5" fill="#3fd0b8" opacity=".8"/><rect x="20" y="7" width="4" height="17" rx="1.5" fill="#3fd0b8"/></svg>
+  Үнсіз Үн
+</header>
+
+<main class="s-main">
+  <!-- 1. Қосылу -->
+  <section id="s-join" class="glass">
+    <h1>Сабаққа қосылу</h1>
+    <p class="sub">Мұғалім тақтаға шығарған кодты енгіз.</p>
+    <form id="joinForm" novalidate>
+      <span class="lab" id="codeLab">Сабақ коды</span>
+      <div class="otp" id="otp" role="group" aria-labelledby="codeLab">
+        <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="1-сан">
+        <input inputmode="numeric" maxlength="1" aria-label="2-сан">
+        <input inputmode="numeric" maxlength="1" aria-label="3-сан">
+        <input inputmode="numeric" maxlength="1" aria-label="4-сан">
+        <input inputmode="numeric" maxlength="1" aria-label="5-сан">
+      </div>
+      <label class="lab" for="nameIn">Аты-жөні</label>
+      <input id="nameIn" class="d-inp" type="text" maxlength="60" autocomplete="name" placeholder="Айгерім Сәрсенова">
+      <button id="joinBtn" class="go" type="submit">Қосылу</button>
+      <p id="joinErr" class="err" hidden></p>
+    </form>
+  </section>
+
+  <!-- 2. Сабақ -->
+  <section id="s-lesson" hidden style="display:grid;gap:14px">
+    <div class="glass head-card">
+      <p class="meta" id="lMeta"></p>
+      <h1 class="topic"></h1>
+    </div>
+
+    <div id="qWait" class="glass qwait"><i></i>Мұғалімнің сұрағы осы жерде пайда болады</div>
+
+    <div id="qCard" class="glass qcard" hidden style="padding:24px">
+      <span class="qlab"><span class="dot-live"></span>Мұғалімнің сұрағы</span>
+      <p class="qtext" id="qText"></p>
+      <div id="qForm">
+        <textarea id="qAns" class="d-inp" maxlength="500" placeholder="Ойыңды жаз"></textarea>
+        <button id="qSend" class="go" type="button" disabled>Жауап беру</button>
+      </div>
+      <div id="qDone" hidden>
+        <p class="qmine" id="qMine"></p>
+        <button id="qEdit" class="link inline" type="button">Жауапты өзгерту</button>
+      </div>
+      <p id="qErr" class="err" hidden></p>
+    </div>
+
+    <div class="glass" id="fbBox">
+      <h2>Сабақты қаншалықты түсіндің?</h2>
+      <div id="fbForm">
+        <div class="meter" id="meter" role="radiogroup" aria-label="Түсіну деңгейі" style="margin-top:20px">
+          <button type="button" role="radio" aria-checked="false" data-l="1" aria-label="Мүлдем түсінбедім"></button>
+          <button type="button" role="radio" aria-checked="false" data-l="2" aria-label="Көп жері түсініксіз"></button>
+          <button type="button" role="radio" aria-checked="false" data-l="3" aria-label="Жартылай түсіндім"></button>
+          <button type="button" role="radio" aria-checked="false" data-l="4" aria-label="Негізінен түсіндім"></button>
+          <button type="button" role="radio" aria-checked="false" data-l="5" aria-label="Толық түсіндім"></button>
+        </div>
+        <div class="scale"><span>Түсінбедім</span><span>Түсіндім</span></div>
+        <div class="lvl none" id="lvlText">Бағанды таңда</div>
+        <label class="lab" for="msg">Мұғалімге хабарлама</label>
+        <textarea id="msg" class="d-inp" maxlength="500" placeholder="Не түсініксіз қалды? Қандай сұрағың бар?"></textarea>
+        <button id="sendBtn" class="go" type="button" disabled>Жіберу</button>
+        <p class="priv">Жауабыңды тек мұғалімің көреді.</p>
+        <p id="sendErr" class="err" hidden></p>
+      </div>
+      <div id="fbDone" hidden>
+        <div class="summary" id="summary"></div>
+        <p class="qmine" id="fbText" style="margin-top:16px" hidden></p>
+        <button id="editBtn" class="link inline" type="button">Жауапты өзгерту</button>
+      </div>
+    </div>
+
+    <button class="link exit" type="button">Шығу</button>
+  </section>
+
+  <!-- 3. Сабақ аяқталды -->
+  <section id="s-closed" class="glass" hidden>
+    <h1>Сабақ аяқталды</h1>
+    <p class="sub">Қатысқаның үшін рақмет.</p>
+    <button class="go exit" type="button">Басқа сабаққа қосылу</button>
+  </section>
+
+  <!-- Қате -->
+  <section id="s-fatal" class="glass" hidden>
+    <h1>Байланыс жоқ</h1>
+    <p class="sub" id="fatalText"></p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="student.js"></script>
+</body>
+</html>
